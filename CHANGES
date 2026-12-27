@@ -1,3 +1,8 @@
+1.28.0
+-------
+- Remove Alert.send(), its API no longer exists
+- Handle queued alerts, which have no environment yet
+
 1.27.10
 -------
 - Add sub_tenant_ids filter to devices and incidents history queries
