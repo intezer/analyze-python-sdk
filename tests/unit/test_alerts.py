@@ -109,7 +109,7 @@ class AlertsSpec(BaseTest):
                      status=HTTPStatus.OK,
                      json={'result': {}, 'status': 'success'})
             # Act
-            alert = Alert.from_id('alert_id', environment='environment', wait=True)
+            alert = Alert.from_id('alert_id', wait=True)
 
             # Assert
             self.assertEqual(alert.alert_id, 'alert_id')

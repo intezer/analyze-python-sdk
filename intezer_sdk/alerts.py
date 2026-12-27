@@ -337,7 +337,7 @@ class Alert:
 
         self._report = alert
         if not self.environment:
-            self.environment = alert['environment']
+            self.environment = alert.get('environment')
 
         self.source = alert.get('source')
         self.verdict = alert.get('triage_result', {}).get('alert_verdict')
@@ -408,55 +408,6 @@ class Alert:
         if fetch_scans:
             new_alert.fetch_scans()
         return new_alert
-
-    @classmethod
-    def send(cls,
-             raw_alert: dict,
-             alert_mapping: dict,
-             source: str,
-             api: IntezerApiClient = None,
-             environment: str | None = None,
-             display_fields: list[str] | None = None,
-             default_verdict: str | None = None,
-             alert_sender: str | None = None,
-             wait: bool = False,
-             timeout: int | None = None,
-             ):
-        """
-        Send an alert for further investigation using the Intezer Platform API.
-
-        :param raw_alert: The raw alert data.
-        :param alert_mapping: The alert mapping - defines how to map the raw alert to get relevant information.
-        :param source: The source of the alert.
-        :param api: The API connection to Intezer.
-        :param environment: The environment of the alert.
-        :param display_fields: Fields from raw alert to display in the alert's webpage.
-        :param default_verdict: The default verdict to send the alert with.
-        :param alert_sender: The sender of the alert.
-        :param wait: Wait for the alert to finish processing before returning.
-        :param timeout: The timeout for the wait operation.
-        :raises: :class:`requests.HTTPError` if the request failed for any reason.
-        :return: The Alert instance, initialized with the alert id. when the `wait` parameter is set to True, the
-                 resulting alert object will be initialized with the alert triage data.
-        """
-        _api = IntezerApi(api or get_global_api())
-        send_alert_params = dict(
-            alert=raw_alert,
-            definition_mapping=alert_mapping,
-            alert_source=source,
-            environment=environment,
-            display_fields=display_fields,
-            default_verdict=default_verdict,
-            alert_sender=alert_sender
-        )
-
-        send_alert_params = {key: value for key, value in send_alert_params.items() if value is not None}
-        alert_id = _api.send_alert(**send_alert_params)
-
-        alert = cls(alert_id=alert_id, api=api)
-        if wait:
-            alert.wait_for_completion(timeout=timeout)
-        return alert
 
     @classmethod
     def send_phishing_email(cls,
